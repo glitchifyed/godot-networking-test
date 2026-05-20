@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://cao1u50le3svy"]
+
+[ext_resource type="Script" uid="uid://cmy4rasinm0fi" path="res://scripts/game_manager.gd" id="1_5mbse"]
+
+[node name="GameManager" type="Node2D" unique_id=2078077748]
+script = ExtResource("1_5mbse")
+
+[node name="Camera" type="Camera2D" parent="." unique_id=505282162]
+
+[node name="Canvas" type="CanvasLayer" parent="." unique_id=622253562]
+
+[node name="Manual" type="Node2D" parent="Canvas" unique_id=192640658]
+
+[node name="Server" type="Button" parent="Canvas/Manual" unique_id=1775791099]
+offset_right = 99.0
+offset_bottom = 31.0
+text = "Start server"
+
+[node name="Client" type="Button" parent="Canvas/Manual" unique_id=111114095]
+offset_top = 37.0
+offset_right = 99.0
+offset_bottom = 68.0
+text = "Start client"
+
+[node name="IP" type="LineEdit" parent="Canvas/Manual" unique_id=683090915]
+offset_top = 73.0
+offset_right = 99.0
+offset_bottom = 104.0
+placeholder_text = "127.0.0.1"
+
+[node name="Steam" type="Node2D" parent="Canvas" unique_id=1104064234]
+visible = false
+
+[node name="Create" type="Button" parent="Canvas/Steam" unique_id=1125863335]
+offset_right = 99.0
+offset_bottom = 31.0
+text = "Start server"
+
+[node name="Join" type="Button" parent="Canvas/Steam" unique_id=689752584]
+offset_top = 37.0
+offset_right = 99.0
+offset_bottom = 68.0
+text = "Start client"
+
+[node name="SendPrint" type="Button" parent="Canvas" unique_id=107781802]
+offset_left = 132.0
+offset_right = 250.0
+offset_bottom = 31.0
+text = "Send message"
+
+[connection signal="button_up" from="Canvas/Manual/Server" to="." method="on_start_server"]
+[connection signal="button_up" from="Canvas/Manual/Client" to="." method="on_start_client"]
+[connection signal="button_up" from="Canvas/Steam/Create" to="." method="on_start_server"]
+[connection signal="button_up" from="Canvas/Steam/Join" to="." method="on_start_client"]
+[connection signal="button_up" from="Canvas/SendPrint" to="." method="send_print"]
