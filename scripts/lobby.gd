@@ -1,149 +1,133 @@
 extends Node
 
 
-signal player_connected(id, info)
-signal player_disconnected(id)
-signal server_disconnected
+const STEAM_GAME_ID = 480
+const ENET_PORT = 39246
+const MAX_PLAYERS = 8
 
 
-# Lobby vars
-var players = {}
-var peer_info = {"Name": "PlayerName"}
+var lobby_id: int = 0
+var peer: MultiplayerPeer
+var is_host: bool = false
+var is_joining: bool = false
 
-# Server/client vars
-var _running: bool = false
+var steam_enabled: bool = false
 
-
-# Game communicators
-@rpc("any_peer", "call_local", "reliable")
-func _send_print(to_print: String):
-	print(to_print)
+@export var player_scene: PackedScene
 
 
-# Basic node stuff
+@onready var _lobby_id_prompt: LineEdit = $"../Canvas/Steam/LobbyId"
+@onready var _ip_address_prompt: LineEdit = $"../Canvas/Manual/IpAddress"
+
+
+
 func _ready():
-	# Peer connections
-	multiplayer.peer_connected.connect(_on_peer_connected)
-	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	_initialize_steam()
 	
-	multiplayer.connected_to_server.connect(_on_connected_to_server)
-	multiplayer.connection_failed.connect(_on_connection_failed)
-	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	multiplayer.peer_connected.connect(_add_player)
+	multiplayer.peer_disconnected.connect(_remove_player)
 
 
-# Lobby signals
-func _on_peer_connected(id):
-	_register_player.rpc_id(id, peer_info)
-
-func _on_peer_disconnected(id):
-	players.erase(id)
-	
-	player_disconnected.emit(id)
-
-func _on_connected_to_server():
-	var id = multiplayer.get_unique_id()
-	
-	_add_player(id, peer_info)
-
-func _on_connection_failed():
-	stop_current_peer()
-
-func _on_server_disconnected():
-	if (!stop_current_peer()):
+func _initialize_steam():
+	var init_result: Dictionary = Steam.steamInitEx(STEAM_GAME_ID, true)
+	if (init_result.status != Steam.STEAM_API_INIT_RESULT_OK):
+		print("Steam failed to initialize: %s" % init_result.verbal)
+		
 		return
 	
+	Steam.initRelayNetworkAccess()
 	
-	server_disconnected.emit()
+	steam_enabled = true
+	
+	Steam.lobby_created.connect(_on_steam_lobby_created)
+	Steam.lobby_joined.connect(_on_steam_lobby_joined)
 
 
-# General methods
-func _add_player(id, info):
-	players[id] = info
-	
-	player_connected.emit(id, info)
-
-
-# Lobby communicators
-@rpc("any_peer", "reliable")
-func _register_player(info):
-	var id = multiplayer.get_remote_sender_id()
-	
-	_add_player(id, info)
-
-
-# Server
-func start_server(port: int, player_max: int):
-	if (_running):
-		print("Cannot start a server when one is currently running")
-		
-		return false
-	
-	
-	_running = true
-	
-	print("Starting server on port %s" % port)
-	
-	var peer = ENetMultiplayerPeer.new()
-	var result = peer.create_server(port, player_max)
-	
-	if (result):
-		print("Creating a server failed: %s" % result)
-		
-		_running = false
-		
-		return false
-	
+func _host_enet_lobby():
+	peer = ENetMultiplayerPeer.new()
+	peer.create_server(ENET_PORT, MAX_PLAYERS)
 	
 	multiplayer.multiplayer_peer = peer
 	
-	players[1] = peer_info
+	is_host = true
 	
-	print("Successfully started server on port %s" % port)
+	_add_player()
 	
-	return true
+	print("Enet server hosted at port %s" % ENET_PORT)
 
-# Client
-func connect_client(ip: String, port: int):
-	if (_running):
-		print("Cannot connect to a server while already connected to another")
-		
-		return false
-	
-	
-	_running = true
-	
-	print("Connecting to server at %s on port %s" % [ip, port])
-	
-	var peer = ENetMultiplayerPeer.new()
-	var result = peer.create_client(ip, port)
-	
-	if (result):
-		print("Connecting to a server failed: %s" % result)
-		
-		_running = false
-		
-		return false
-	
+func _join_enet_lobby(ip: String):
+	peer = ENetMultiplayerPeer.new()
+	peer.create_client(ip, ENET_PORT)
 	
 	multiplayer.multiplayer_peer = peer
 	
-	print("Successfully connected to server at %s on port %s" % [ip, port])
-	
-	return true
+	print("Joined enet server hosted at %s:%s" % [ip, ENET_PORT])
 
-# Both server & client
-func stop_current_peer():
-	if (!_running):
-		push_warning("Cannot stop a peer which has not yet been started")
-		
-		return false
-	
-	
-	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
-	
-	players.clear()
-	
-	return true
 
-func is_running():
-	return _running
+func _host_steam_lobby():
+	Steam.createLobby(Steam.LobbyType.LOBBY_TYPE_FRIENDS_ONLY, MAX_PLAYERS)
+	
+	is_host = true
+
+func _join_steam_lobby(id: int):
+	is_joining = true
+	
+	Steam.joinLobby(id)
+
+
+func _on_steam_lobby_created(result: int, id: int):
+	if (result != Steam.Result.RESULT_OK):
+		return
+	
+	lobby_id = id
+	
+	peer = SteamMultiplayerPeer.new()
+	peer.server_relay = true
+	peer.create_host()
+	
+	multiplayer.multiplayer_peer = peer
+	
+	_add_player()
+	
+	print("Lobby created with ID %s" % id)
+
+func _on_steam_lobby_joined(id: int, perms: int, locked: bool, response: int):
+	if (!is_joining):
+		return
+	
+	lobby_id = id
+	
+	peer = SteamMultiplayerPeer.new()
+	peer.server_relay = true
+	peer.create_client(Steam.getLobbyOwner(id))
+	
+	multiplayer.multiplayer_peer = peer
+	
+	is_joining = false
+
+
+func _add_player(id: int = 1):
+	if (!is_host):
+		return
+	
+	var player = player_scene.instantiate()
+	player.name = str(id)
+	
+	call_deferred("add_child", player)
+
+func _remove_player(id: int):
+	if (!has_node(str(id))):
+		return
+	
+	get_node(str(id)).queue_free()
+
+
+func _on_steam_join_pressed() -> void:
+	_join_steam_lobby(_lobby_id_prompt.text.to_int())
+
+func _on_enet_join_pressed() -> void:
+	var ip = _ip_address_prompt.text
+	if (ip.is_empty()):
+		ip = "127.0.0.1"
+	
+	_join_enet_lobby(ip)
