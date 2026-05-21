@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://cao1u50le3svy"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_7q3kq"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5mbse"]
+
+[node name="GameManager" type="Node2D" unique_id=2078077748]
+
+[node name="Camera" type="Camera2D" parent="." unique_id=505282162]
+
+[node name="Canvas" type="CanvasLayer" parent="." unique_id=622253562]
+
+[node name="Steam" type="Node2D" parent="Canvas" unique_id=1104064234]
+
+[node name="Host" type="Button" parent="Canvas/Steam" unique_id=1125863335]
+offset_right = 99.0
+offset_bottom = 31.0
+text = "Host"
+
+[node name="Join" type="Button" parent="Canvas/Steam" unique_id=689752584]
+visible = false
+offset_top = 37.0
+offset_right = 99.0
+offset_bottom = 68.0
+text = "Join"
+
+[node name="Ground" type="StaticBody2D" parent="." unique_id=1007764185]
+position = Vector2(0, 350)
+scale = Vector2(63.96, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="Ground" unique_id=1688167486]
+scale = Vector2(20, 20)
+texture = SubResource("PlaceholderTexture2D_7q3kq")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground" unique_id=1052823607]
+shape = SubResource("RectangleShape2D_5mbse")
+
+[node name="Player" type="RigidBody2D" parent="." unique_id=155879638]
+
+[node name="Sprite2D" type="Sprite2D" parent="Player" unique_id=220329321]
+scale = Vector2(20, 20)
+texture = SubResource("PlaceholderTexture2D_7q3kq")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=2084112095]
+shape = SubResource("RectangleShape2D_5mbse")
+
+[connection signal="button_up" from="Canvas/Steam/Host" to="." method="on_start_server"]
+[connection signal="button_up" from="Canvas/Steam/Join" to="." method="on_start_client"]

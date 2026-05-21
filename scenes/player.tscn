@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://co3xqjbh4f1ws"]
+
+[ext_resource type="Script" uid="uid://blgpdiarrf1lf" path="res://scripts/player.gd" id="1_3vyb7"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_7q3kq"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5mbse"]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_3vyb7"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+
+[node name="Player" type="RigidBody2D" unique_id=207222593]
+script = ExtResource("1_3vyb7")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1069404914]
+scale = Vector2(20, 20)
+texture = SubResource("PlaceholderTexture2D_7q3kq")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1398816013]
+shape = SubResource("RectangleShape2D_5mbse")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=10249052]
+replication_config = SubResource("SceneReplicationConfig_3vyb7")

@@ -1,55 +1,57 @@
 [gd_scene format=3 uid="uid://cao1u50le3svy"]
 
-[ext_resource type="Script" uid="uid://cmy4rasinm0fi" path="res://scripts/game_manager.gd" id="1_5mbse"]
+[ext_resource type="Script" uid="uid://c1ifoc25h8igo" path="res://scripts/peers.gd" id="1_5mbse"]
+[ext_resource type="PackedScene" uid="uid://co3xqjbh4f1ws" path="res://scenes/player.tscn" id="2_natt5"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_7q3kq"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5mbse"]
 
 [node name="GameManager" type="Node2D" unique_id=2078077748]
+
+[node name="Lobby" type="Node2D" parent="." unique_id=998395503]
 script = ExtResource("1_5mbse")
+player_scene = ExtResource("2_natt5")
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="Lobby" unique_id=1131596902]
+_spawnable_scenes = PackedStringArray("uid://co3xqjbh4f1ws")
+spawn_path = NodePath("..")
 
 [node name="Camera" type="Camera2D" parent="." unique_id=505282162]
 
 [node name="Canvas" type="CanvasLayer" parent="." unique_id=622253562]
 
-[node name="Manual" type="Node2D" parent="Canvas" unique_id=192640658]
-
-[node name="Server" type="Button" parent="Canvas/Manual" unique_id=1775791099]
-offset_right = 99.0
-offset_bottom = 31.0
-text = "Start server"
-
-[node name="Client" type="Button" parent="Canvas/Manual" unique_id=111114095]
-offset_top = 37.0
-offset_right = 99.0
-offset_bottom = 68.0
-text = "Start client"
-
-[node name="IP" type="LineEdit" parent="Canvas/Manual" unique_id=683090915]
-offset_top = 73.0
-offset_right = 99.0
-offset_bottom = 104.0
-placeholder_text = "127.0.0.1"
-
 [node name="Steam" type="Node2D" parent="Canvas" unique_id=1104064234]
-visible = false
 
-[node name="Create" type="Button" parent="Canvas/Steam" unique_id=1125863335]
+[node name="Host" type="Button" parent="Canvas/Steam" unique_id=1125863335]
 offset_right = 99.0
 offset_bottom = 31.0
-text = "Start server"
+text = "Host"
 
 [node name="Join" type="Button" parent="Canvas/Steam" unique_id=689752584]
 offset_top = 37.0
 offset_right = 99.0
 offset_bottom = 68.0
-text = "Start client"
+text = "Join"
 
-[node name="SendPrint" type="Button" parent="Canvas" unique_id=107781802]
-offset_left = 132.0
-offset_right = 250.0
-offset_bottom = 31.0
-text = "Send message"
+[node name="LobbyId" type="LineEdit" parent="Canvas/Steam" unique_id=1101822620]
+offset_left = 104.0
+offset_top = 37.0
+offset_right = 198.0
+offset_bottom = 68.0
+placeholder_text = "Lobby ID"
+alignment = 1
 
-[connection signal="button_up" from="Canvas/Manual/Server" to="." method="on_start_server"]
-[connection signal="button_up" from="Canvas/Manual/Client" to="." method="on_start_client"]
-[connection signal="button_up" from="Canvas/Steam/Create" to="." method="on_start_server"]
-[connection signal="button_up" from="Canvas/Steam/Join" to="." method="on_start_client"]
-[connection signal="button_up" from="Canvas/SendPrint" to="." method="send_print"]
+[node name="Ground" type="StaticBody2D" parent="." unique_id=1007764185]
+position = Vector2(0, 350)
+scale = Vector2(63.96, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="Ground" unique_id=1688167486]
+scale = Vector2(20, 20)
+texture = SubResource("PlaceholderTexture2D_7q3kq")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground" unique_id=1052823607]
+shape = SubResource("RectangleShape2D_5mbse")
+
+[connection signal="pressed" from="Canvas/Steam/Host" to="Lobby" method="_host_lobby"]
+[connection signal="pressed" from="Canvas/Steam/Join" to="Lobby" method="_on_join_pressed"]

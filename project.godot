@@ -13,12 +13,6 @@ config_version=5
 config/name="roundslike"
 run/main_scene="uid://cao1u50le3svy"
 config/features=PackedStringArray("4.6", "Forward Plus")
-config/icon="res://images/icon.svg"
-
-[autoload]
-
-Lobby="*uid://b6uu0m23cnbe"
-Steamworks="*uid://dmkp5ee3rq86l"
 
 [debug]
 
