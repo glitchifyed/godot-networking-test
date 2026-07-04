@@ -64,6 +64,13 @@ offset_bottom = 68.0
 placeholder_text = "127.0.0.1"
 alignment = 1
 
+[node name="Username" type="LineEdit" parent="Canvas/Manual" unique_id=2088150425]
+offset_top = 74.0
+offset_right = 198.0
+offset_bottom = 105.0
+placeholder_text = "glitchifyed"
+alignment = 1
+
 [node name="Ground" type="StaticBody2D" parent="." unique_id=1007764185]
 position = Vector2(0, 350)
 scale = Vector2(63.96, 1)

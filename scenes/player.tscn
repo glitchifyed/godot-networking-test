@@ -1,10 +1,9 @@
 [gd_scene format=3 uid="uid://co3xqjbh4f1ws"]
 
 [ext_resource type="Script" uid="uid://blgpdiarrf1lf" path="res://scripts/player.gd" id="1_3vyb7"]
+[ext_resource type="Texture2D" uid="uid://cqf62wmou4vse" path="res://images/circle.png" id="2_g2els"]
 
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_7q3kq"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_5mbse"]
+[sub_resource type="CircleShape2D" id="CircleShape2D_ydt8p"]
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_3vyb7"]
 properties/0/path = NodePath(".:replicated_position")
@@ -25,11 +24,13 @@ physics_interpolation_mode = 1
 script = ExtResource("1_3vyb7")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1069404914]
-scale = Vector2(20, 20)
-texture = SubResource("PlaceholderTexture2D_7q3kq")
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("2_g2els")
+region_rect = Rect2(0, 0, 400, 400)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1398816013]
-shape = SubResource("RectangleShape2D_5mbse")
+scale = Vector2(2, 2)
+shape = SubResource("CircleShape2D_ydt8p")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=10249052]
 replication_config = SubResource("SceneReplicationConfig_3vyb7")

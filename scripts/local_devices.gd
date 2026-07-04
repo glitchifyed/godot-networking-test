@@ -9,6 +9,7 @@ const MAX_DEVICES = 8
 
 
 var _player_devices: Dictionary = {}
+var _device_player_ids: Dictionary = {}
 
 
 func get_player_device(id: int):
@@ -18,7 +19,7 @@ func get_player_device(id: int):
 	return _player_devices[id]
 
 
-func scan_unjoined_devices():
+func scan_devices():
 	for device in _get_unjoined_devices():
 		if (MultiplayerInput.is_action_just_pressed(device, "join")):
 			_join_request(device)
@@ -31,6 +32,7 @@ func _join_request(device: int):
 		return
 	
 	_player_devices[id] = device
+	_device_player_ids[device] = id
 	
 	local_player_joined.emit(id, device)
 
@@ -38,13 +40,16 @@ func _leave_request(id: int):
 	if (!_player_devices.has(id)):
 		return
 	
+	var device = _player_devices.get(id)
+	
 	_player_devices.erase(id)
+	_device_player_ids.erase(device)
 	
 	local_player_left.emit(id)
 
 
 func _has_device_joined(device: int) -> bool:
-	if (_player_devices.find_key(device)):
+	if (_device_player_ids.has(device)):
 		return true
 	
 	return false
